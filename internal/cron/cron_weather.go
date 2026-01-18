@@ -56,9 +56,7 @@ func (c *CronWeather) Init(ctx context.Context) ([]gocron.Job, error) {
 	// Создаем новую задачу в планировщике:
 	// - DurationJob(10*time.Second) - задача выполняется каждые 10 секунд
 	// - NewTask(c.cronTask, ctx) - выполняемая функция с контекстом
-	job, err := c.scheduler.NewJob(gocron.DurationJob(
-		10*time.Second,
-	), gocron.NewTask(c.cronTask, ctx))
+	job, err := c.scheduler.NewJob(gocron.DurationJob(10*time.Second), gocron.NewTask(c.cronTask, ctx))
 	if err != nil {
 		slog.Error(err.Error())
 		panic(err) // Паника в случае ошибки создания задачи (можно заменить на логирование)

@@ -10,3 +10,10 @@ db:
   db_name: "weather"
   ssl_mode: "disable"
   username: "olezhek28"
+
+redis:
+  redis_host: "localhost"
+  redis_port: "6380"
+  redis_password: "weather_service_redis_password"
+  redis_user: "olezhek28"
+  redis_user_password: "olezhek28"
