@@ -26,6 +26,7 @@ func NewServer(
 	return &Server{
 		context:  context,
 		port:     port,
+		host:     host,
 		handlers: handlers,
 	}
 }

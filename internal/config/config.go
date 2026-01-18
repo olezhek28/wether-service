@@ -11,10 +11,11 @@ import (
 
 // Config содержит все конфигурационные параметры сервиса.
 type Config struct {
-	Env  string `yaml:"env" env-default:"local"`
-	Port int    `yaml:"port"`
-	Host string `yaml:"host"`
-	DB   DBConfig
+	Env   string `yaml:"env" env-default:"local"`
+	Port  int    `yaml:"port"`
+	Host  string `yaml:"host"`
+	DB    DBConfig
+	Redis RedisConfig
 }
 
 // DBConfig определяет параметры подключения к базе данных.
@@ -27,10 +28,22 @@ type DBConfig struct {
 	DBHost   string `env:"DB_HOST"`     // Адрес хоста БД
 }
 
+type RedisConfig struct {
+	RedisHost         string `env:"REDIS_HOST" yaml:"redis_host"`
+	RedisPort         string `env:"REDIS_PORT" yaml:"redis_port"`
+	RedisPassword     string `env:"REDIS_PASSWORD" yaml:"redis_password"`
+	RedisUser         string `env:"REDIS_USER" yaml:"redis_user"`
+	RedisUserPassword string `env:"REDIS_USER_PASSWORD" yaml:"redis_user_password"`
+}
+
 // MustLoad загружает конфигурацию из файла или завершает работу при ошибке.
 // Функция ищет путь к конфигурационному файлу через флаги командной строки
 // или переменные окружения. Если путь не указан - вызывает панику.
 func MustLoad() *Config {
+	if err := godotenv.Load(); err != nil {
+		log.Fatal("Env file does not exist: ", err.Error())
+	}
+
 	path := fetchConfigPath()
 
 	if path == "" {
@@ -44,10 +57,6 @@ func MustLoad() *Config {
 // Проверяет существование файла, парсит конфигурацию и возвращает объект Config.
 // Вызывает панику при любой ошибке загрузки или парсинга.
 func MustLoadByPath(path string) *Config {
-	if err := godotenv.Load(); err != nil {
-		log.Fatal("Env file does not exist: ", err.Error())
-	}
-
 	if _, err := os.Stat(path); os.IsNotExist(err) {
 		panic("config file not found: " + path)
 	}

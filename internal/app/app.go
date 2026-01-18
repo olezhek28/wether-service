@@ -12,6 +12,7 @@ import (
 	"github.com/olezhek28/wether-service/internal/services"
 	"github.com/olezhek28/wether-service/internal/storage"
 	"github.com/olezhek28/wether-service/internal/storage/postgres"
+	"github.com/olezhek28/wether-service/internal/storage/redis"
 )
 
 type App struct {
@@ -33,9 +34,13 @@ func New(config *config.Config) *App {
 
 	postgres := postgres.New(ctx, config)
 
+	redis := redis.NewRedis(ctx, config)
+
 	weatherDB := storage.New(postgres)
 
-	service := services.New(weatherDB, weatherDB)
+	weatherR := storage.NewWeatherRedis(redis)
+
+	service := services.New(weatherDB, weatherDB, weatherR)
 
 	h := handlers.New(r, service)
 	h.Init()

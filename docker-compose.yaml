@@ -2,6 +2,7 @@ services:
   pg:
     image: postgres:18.0
     restart: always
+    container_name: weather_service_db
     environment:
       POSTGRES_USER: "olezhek28"
       POSTGRES_PASSWORD: "parol"
@@ -10,6 +11,15 @@ services:
       - "54321:5432"
     volumes:
       - test_volume:/var/lib/postgresql
+  redis:
+    image: redis:latest
+    container_name: weather_service_redis
+    ports:
+      - "6380:6379"
+    environment:
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - REDIS_USER=${REDIS_USER}
+      - REDIS_USER_PASSWORD=${REDIS_USER_PASSWORD}
 
 volumes:
   test_volume: {}
